@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ brand_name }} — {{ brand_tagline }}</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%234F46E5'/%3E%3Cstop offset='55%25' stop-color='%236366F1'/%3E%3Cstop offset='100%25' stop-color='%2306B6D4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='88' height='88' rx='24' fill='url(%23g)'/%3E%3Cellipse cx='48' cy='48' rx='35' ry='13' transform='rotate(-26 48 48)' fill='none' stroke='white' stroke-opacity='0.4' stroke-width='3.5'/%3E%3Ccircle cx='74' cy='28' r='5.5' fill='%23FDE047'/%3E%3Cpath d='M33 27v42M62 28L36 48l27 21' stroke='white' stroke-width='9.5' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "Segoe UI", "system-ui", "sans-serif"],
+            mono: ["JetBrains Mono", "Consolas", "monospace"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body class="antialiased">
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="header flex flex-wrap items-center justify-between gap-4">
+      <div class="brand-group flex items-center gap-3">
+        <div class="logo-wrap shrink-0" id="logoWrap" aria-hidden="true">
+          <svg viewBox="0 0 96 96" class="brand-svg">
+            <defs>
+              <linearGradient id="kkGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" id="logoStopStart" stop-color="#4F46E5" />
+                <stop offset="55%" stop-color="#6366F1" />
+                <stop offset="100%" stop-color="#06B6D4" />
+              </linearGradient>
+            </defs>
+            <rect x="4" y="4" width="88" height="88" rx="23" fill="url(#kkGrad)" />
+            <rect x="6" y="6" width="84" height="84" rx="21" fill="none" stroke="white" stroke-opacity="0.28" stroke-width="2" />
+            <g transform="rotate(-26 48 48)">
+              <ellipse cx="48" cy="48" rx="35" ry="13.5" fill="none" stroke="white" stroke-opacity="0.38" stroke-width="3.2" />
+              <circle cx="79" cy="43" r="5" fill="#FDE047" />
+            </g>
+            <path d="M33 27v42M61 28L36 48l27 21" stroke="#FFFFFF" stroke-width="9.2" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          </svg>
+        </div>
+        <div class="brand-text min-w-0">
+          <div class="title-row flex items-center flex-wrap gap-2">
+            <h1>{{ brand_name }}</h1>
+            <span class="stage-badge" id="stageBadge">MATH • ELEMENTARY</span>
+          </div>
+          <p class="subtitle" id="subtitleText">{{ brand_tagline }} &bull; Math (G1–12), Physics, Chemistry &amp; Biology (G7–12)</p>
+        </div>
+      </div>
+
+      <div class="header-stats flex items-center gap-2">
+        <div class="stat-pill">
+          <span class="stat-title">Answered</span>
+          <span class="stat-value" id="answeredStat">0 / 0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Score</span>
+          <span class="stat-value" id="scoreStat">—</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-title">Best</span>
+          <span class="stat-value" id="bestStat">—</span>
+        </div>
+        <button class="theme-btn" id="themeToggle" type="button" title="Toggle light / dark theme" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Card -->
+    <section class="card controls-card">
+      <div class="controls-row flex items-end flex-wrap gap-3">
+        <div class="field flex flex-col gap-1">
+          <label for="subjectSelect">Subject</label>
+          <select id="subjectSelect"></select>
+        </div>
+        <div class="field flex flex-col gap-1">
+          <label for="gradeSelect">Grade Level</label>
+          <select id="gradeSelect"></select>
+        </div>
+        <div class="field flex flex-col gap-1">
+          <label for="topicSelect">Topic Focus</label>
+          <select id="topicSelect"></select>
+        </div>
+        <div class="field field-sm flex flex-col gap-1">
+          <label for="sizeSelect">Grid</label>
+          <select id="sizeSelect"></select>
+        </div>
+
+        <div class="timer-cluster flex items-center gap-3">
+          <div class="timer-readout">
+            <span class="timer-label" id="timerLabel">Time Left</span>
+            <span class="timer-value" id="timerValue">01:00</span>
+          </div>
+          <div class="timer-actions">
+            <button type="button" class="btn btn-xs btn-toggle" id="untimedBtn" aria-pressed="false">Practice (∞)</button>
+            <button type="button" class="btn btn-xs" id="pauseBtn" disabled>Pause</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="timerBar"></div>
+      </div>
+    </section>
+
+    <!-- Board Card -->
+    <main class="card board-card">
+      <div class="welcome-state text-center" id="welcomeState">
+        <h2 id="welcomeHeading">Math &bull; Grade 1 (Elementary)</h2>
+        <p class="welcome-topics" id="welcomeTopics">Addition &bull; Subtraction &bull; Missing Number</p>
+        <p class="welcome-cta">Click <strong>New Game</strong> (Ctrl+N) to generate a balanced set of exercises</p>
+        <button type="button" class="btn btn-primary btn-lg inline-flex items-center justify-center" id="welcomeStartBtn">Start Practice</button>
+      </div>
+      <div class="board-grid" id="boardGrid" hidden></div>
+    </main>
+
+    <!-- Action Bar -->
+    <footer class="action-bar flex flex-wrap items-center justify-between gap-3">
+      <div class="action-group flex items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-primary inline-flex items-center justify-center" id="newGameBtn">New Game</button>
+        <button type="button" class="btn btn-success" id="checkBtn" disabled>Check Answers</button>
+        <button type="button" class="btn btn-accent-soft" id="solutionsBtn" disabled>Solutions</button>
+      </div>
+      <div class="action-group flex items-center gap-2 flex-wrap">
+        <button type="button" class="btn" id="clearBtn" disabled>Clear</button>
+        <button type="button" class="btn" id="uploadSolveBtn">Upload &amp; Solve</button>
+        <div class="dropdown">
+          <button type="button" class="btn" id="saveMenuBtn" aria-haspopup="true" aria-expanded="false">
+            Save &amp; History &#9662;
+          </button>
+          <div class="dropdown-menu" id="saveMenu" hidden>
+            <button type="button" data-action="save-memory">Save Snapshot to Browser</button>
+            <button type="button" data-action="export-json">Export Snapshot (JSON)</button>
+            <button type="button" data-action="export-txt">Export Summary (TXT)</button>
+            <hr />
+            <button type="button" data-action="load-json">Load Game Snapshot (JSON)…</button>
+            <hr />
+            <button type="button" data-action="view-history">Session History…</button>
+          </div>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Status Banner -->
+    <div class="status-banner tone-info flex items-center gap-2" id="statusBanner" role="status" aria-live="polite">
+      <span class="status-dot" id="statusDot">●</span>
+      <span id="statusText">Welcome to {{ brand_name }}! Pick Math (G1–12) or Physics / Chemistry / Biology (G7–12), then click New Game.</span>
+    </div>
+  </div>
+
+  <!-- Hidden file input for JSON snapshot loading -->
+  <input type="file" id="snapshotFileInput" accept=".json,application/json" hidden />
+
+  <!-- Answer Modal -->
+  <div class="modal-backdrop" id="answerModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ansModalTitle">
+      <div class="modal-meta" id="ansModalTitle">MATH • GRADE 1 • ADDITION</div>
+      <div class="modal-expr" id="ansModalExpr">4 + 5</div>
+      <form id="answerForm" novalidate>
+        <input type="text" id="answerInput" class="answer-input" autocomplete="off" inputmode="text" placeholder="Enter numeric answer" />
+        <p class="modal-tip" id="ansModalTip">Accepts integers, decimals (−2.5), and fractions (3/4).</p>
+        <div class="hint-box" id="hintBox" hidden></div>
+        <p class="error-text" id="answerError"></p>
+        <div class="modal-actions flex items-center justify-between gap-3">
+          <div class="action-group flex items-center gap-2">
+            <button type="button" class="btn" id="ansClearBtn">Clear</button>
+            <button type="button" class="btn btn-accent-soft" id="ansHintBtn">Show Hint</button>
+          </div>
+          <div class="action-group flex items-center gap-2">
+            <button type="button" class="btn" data-close="answerModal">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Result Summary Modal -->
+  <div class="modal-backdrop" id="resultModal" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="resultVerdict">
+      <div class="grade-circle" id="resultBadge">A</div>
+      <h2 class="result-title" id="resultVerdict">Excellent Work!</h2>
+      <p class="result-subtitle" id="resultSubtitle">Math • Grade 1 • 00:42</p>
+      <div class="result-stats">
+        <div class="stat-pill"><span class="stat-title">Score</span><span class="stat-value" id="resScore">0 / 9</span></div>
+        <div class="stat-pill"><span class="stat-title">Accuracy</span><span class="stat-value" id="resAcc">0%</span></div>
+        <div class="stat-pill"><span class="stat-title">Time</span><span class="stat-value" id="resTime">00:00</span></div>
+      </div>
+      <div class="progress-track result-track">
+        <div class="progress-fill" id="resBar"></div>
+      </div>
+      <div class="modal-actions center">
+        <button type="button" class="btn btn-accent-soft" id="resSolutionsBtn">View Solutions</button>
+        <button type="button" class="btn" data-close="resultModal">Review Board</button>
+        <button type="button" class="btn btn-primary" id="resNewGameBtn">New Game</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Solutions Modal -->
+  <div class="modal-backdrop" id="solutionsModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="solutionsTitle">
+    <div class="modal-header flex items-center justify-between gap-3">
+        <h2 id="solutionsTitle">Step-by-Step Solutions</h2>
+        <button type="button" class="icon-close" data-close="solutionsModal" aria-label="Close">&times;</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Topic</th>
+              <th>Problem</th>
+              <th class="center">Your Answer</th>
+              <th class="center">Correct</th>
+              <th>Solution Method</th>
+            </tr>
+          </thead>
+          <tbody id="solutionsBody"></tbody>
+        </table>
+      </div>
+      <div class="modal-actions end flex items-center justify-end">
+        <button type="button" class="btn btn-primary" data-close="solutionsModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Upload & Solve Modal -->
+  <div class="modal-backdrop" id="solverModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="solverTitle">
+      <div class="modal-header flex items-center justify-between gap-3">
+        <div>
+          <h2 id="solverTitle">Upload &amp; Solve Expressions</h2>
+          <p class="modal-sub">Supports +, −, ×, ÷, //, %, ^, sqrt(), and factorial (!)</p>
+        </div>
+        <button type="button" class="icon-close" data-close="solverModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="solver-grid grid gap-4">
+        <div class="solver-pane">
+          <div class="pane-head">
+            <label for="solverText">File Content or Paste Math</label>
+            <label class="btn btn-xs file-label">
+              Choose File
+              <input type="file" id="solverFileInput" accept=".txt,.json,text/plain,application/json" hidden />
+            </label>
+          </div>
+          <textarea id="solverText" class="solver-textarea" placeholder="Paste expressions like:&#10;2+3 =&#10;434 + 434 =&#10;sqrt(144)&#10;5!&#10;2^8"></textarea>
+          <button type="button" class="btn btn-primary" id="runSolverBtn">Evaluate Expressions</button>
+        </div>
+        <div class="solver-pane">
+          <div class="pane-head">
+            <span>Evaluated Results</span>
+            <button type="button" class="btn btn-xs" id="copySolverBtn" disabled>Copy Results</button>
+          </div>
+          <div class="table-wrap solver-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>Expression</th><th class="right">Result</th><th>Status</th></tr>
+              </thead>
+              <tbody id="solverResultsBody">
+                <tr><td colspan="3" class="empty-cell">Upload a file or click Evaluate Expressions.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions end flex items-center justify-end">
+        <button type="button" class="btn btn-primary" data-close="solverModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+      <div class="modal-header flex items-center justify-between gap-3">
+        <div>
+          <h2 id="historyTitle">Session History</h2>
+          <p class="modal-sub">Stored privately in your browser (localStorage)</p>
+        </div>
+        <button type="button" class="icon-close" data-close="historyModal" aria-label="Close">&times;</button>
+      </div>
+
+      <div class="table-wrap history-table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Saved At</th>
+              <th>Subject</th>
+              <th>Grade</th>
+              <th>Topic</th>
+              <th>Grid</th>
+              <th>Score</th>
+              <th class="right">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions flex items-center justify-end gap-3">
+        <button type="button" class="btn btn-danger-soft" id="clearHistoryBtn">Clear All History</button>
+        <button type="button" class="btn btn-primary" data-close="historyModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
